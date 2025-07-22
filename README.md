@@ -1,73 +1,78 @@
-# Welcome to your Lovable project
+RSI Engenharia Website
+Welcome to the official repository for the RSI Engenharia website, a platform showcasing the engineering solutions provided by RSI Engenharia, a company based in São Leopoldo, Brazil. This project powers the online presence of RSI Engenharia, offering information about our multidisciplinary engineering services, including electrical, mechanical, hydraulic, and fire safety (PPCI) solutions.
+About RSI Engenharia
+RSI Engenharia is dedicated to delivering innovative and cost-effective engineering solutions. With a team of experienced and qualified professionals, we focus on optimizing project costs, enhancing execution efficiency, and ensuring high-quality outcomes for our clients. Our services span:
 
-## Project info
+Electrical Engineering: Design and sizing of grounding systems, power distribution, lighting, sockets, stabilized energy, CCTV, and telecommunications.
+Mechanical Engineering: Analysis of mechanical stresses and tailored project solutions.
+Hydraulic Engineering: Comprehensive hydraulic system designs.
+Fire Safety (PPCI): Fire prevention and protection plans, including approvals with fire departments.
+BIM Projects: Building Information Modeling for integrated project execution.
+Energy Efficiency: Consulting and project design for sustainable energy use.
 
-**URL**: https://lovable.dev/projects/5135903a-d63c-4136-8e46-0d994f6fcdcd
+Our mission is to create value for our clients through transparency, excellence, and innovative engineering practices. Learn more at rsi-eng.com.br.
+Project Overview
+This repository contains the source code for the RSI Engenharia website, built to provide an intuitive and informative experience for clients seeking engineering solutions. The website highlights our services, projects, and expertise while ensuring accessibility and responsiveness across devices.
+Features
 
-## How can I edit this code?
+Service Showcase: Detailed pages for electrical, mechanical, hydraulic, and fire safety services.
+Project Portfolio: Examples of past projects, such as the Cachoeirinha 3750kVA Substation and Ambev Substation Commissioning.
+Responsive Design: Optimized for desktop, tablet, and mobile devices.
+Contact Form: Easy-to-use form for inquiries and client communication.
+BIM Integration: Information on our Building Information Modeling capabilities.
+SEO Optimization: Structured for better visibility on search engines.
 
-There are several ways of editing your application.
+Getting Started
+Prerequisites
+To run this project locally, you'll need:
 
-**Use Lovable**
+Node.js (v16 or higher)
+Git
+A modern web browser
+(Optional) A code editor like VS Code
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/5135903a-d63c-4136-8e46-0d994f6fcdcd) and start prompting.
+Installation
 
-Changes made via Lovable will be committed automatically to this repo.
+Clone the Repository:
+git clone https://github.com/EdwardoMelo/rsi-eng.com.br.git
+cd rsi-eng.com.br
 
-**Use your preferred IDE**
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+Install Dependencies:
+npm install
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
 
-Follow these steps:
+Run the Development Server:
+npm start
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+The website should now be accessible at http://localhost:3000 (or the port specified in the project).
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
 
-# Step 3: Install the necessary dependencies.
-npm i
+Building for Production
+To create a production-ready build:
+npm run build
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+The output will be in the dist/ or build/ directory, ready for deployment.
+Project Structure
+rsi-eng.com.br/
+├── src/                    # Source files
+│   ├── assets/             # Images, fonts, and other static assets
+│   ├── components/         # Reusable UI components
+│   ├── pages/              # Page templates (e.g., Home, Services, Contact)
+│   └── styles/             # CSS/SCSS or other styling files
+├── public/                 # Public assets and HTML template
+├── package.json            # Project dependencies and scripts
+└── README.md               # This file
 
-**Edit a file directly in GitHub**
+Contributing
+We welcome contributions to improve the RSI Engenharia website! To contribute:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Fork the repository.
+Create a new branch (git checkout -b feature/your-feature).
+Make your changes and commit (git commit -m "Add your feature").
+Push to your branch (git push origin feature/your-feature).
+Open a Pull Request with a clear description of your changes.
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/5135903a-d63c-4136-8e46-0d994f6fcdcd) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Please follow our Code of Conduct and ensure your code adheres to our style guidelines.
+Deployment
+The website is deployed using Vercel 
