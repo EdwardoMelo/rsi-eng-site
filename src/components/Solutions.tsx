@@ -1,23 +1,12 @@
 import {
-  Container,
   Typography,
-  Grid,
   Box,
-  Card,
-  CardMedia,
-  CardContent,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
   Button,
-  Divider,
-  Slide,
-  DialogContent,
-  DialogActions,
+  Container,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
-import CircleIcon from "@mui/icons-material/Circle";
-import SectionDivider from "./SectionDivider";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -33,12 +22,15 @@ import {
   documentacao,
   engenhariaSeguranca,
   paineisEletricos,
-  comissionamentoSubestacoes
+  comissionamentoSubestacoes,
 } from "@/assets";
-
 import SolutionCard from "./ui/SolutionCard";
-import { motion } from "framer-motion";
-import { useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
+
+const ACCENT = "#00bbf0";
+const WHATSAPP_URL =
+  "https://api.whatsapp.com/send?phone=518191-1730&text=Olá, vim pelo site da RSI! Gostaria de saber mais sobre as soluções de engenharia.";
 
 const solutions = [
   {
@@ -51,7 +43,7 @@ const solutions = [
       "Projetos e dimensionamento de aterramento para subestações de médio e grande porte com simulação gráfica;",
       "projeto de dimensionamento de distribuíção de força;",
       "Sistemas de iluminação, tomadas, energia estabilizada, CFTV e telecomunicações;",
-      "Painéis elétricos de pequenos a grande porte, QGBT’s, QTA’s, CCM’s e painéis de automação;",
+      "Painéis elétricos de pequenos a grande porte, QGBT's, QTA's, CCM's e painéis de automação;",
       "Projeto luminotécnico;",
       "Certificação LEED;",
       "SPDA conforme NBR5419/2015;",
@@ -252,135 +244,292 @@ const solutions = [
   },
 ];
 
+const headerVariants = {
+  hidden: { opacity: 0, y: 32 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+  },
+};
 
+const sliderVariants = {
+  hidden: { opacity: 0, y: 48 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
+const ctaVariants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] },
+  },
+};
 
 const Solutions = () => {
-
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const isMobile = window.innerWidth <= 768;
+  const sectionRef = useRef(null);
+  const isInView = useInView(sectionRef, { once: true, margin: "-10%" });
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const sliderSettings = {
     dots: false,
     infinite: true,
     speed: 500,
     arrows: !isMobile,
-    slidesToShow: 4, // Mostrar 3 cards por vez em telas maiores
+    slidesToShow: 4,
     slidesToScroll: 1,
     autoplay: true,
-    autoplaySpeed: 2000,
-    afterChange: (index) => setCurrentSlide(index), // update current slide
-
-    customPaging: (i) => (
-      <div
-        style={{
-          width: "10px",
-          height: "10px",
-          borderRadius: "50%",
-          backgroundColor: i === currentSlide ? "#00bbf0" : "#cccccc",
-        }}
-      ></div>
-    ),
+    autoplaySpeed: 3500,
+    pauseOnHover: true,
     responsive: [
-      {
-        breakpoint: 960, // md
-        settings: {
-          slidesToShow: 2,
-        },
-      },
-      {
-        breakpoint: 600, // sm
-        settings: {
-          slidesToShow: 1,
-        },
-      },
+      { breakpoint: 960, settings: { slidesToShow: 2 } },
+      { breakpoint: 600, settings: { slidesToShow: 1 } },
     ],
   };
 
   return (
-    <>
-      <Box sx={{ py: 10, bgcolor: "background.default" }}>
-        <Box sx={{ mb: 6 }}>
-          <Typography
-            variant="h2"
-            component="h2"
-            align="center"
-            sx={{
-              color: "white",
-              fontWeight: "600",
-              mb: 12,
-              fontFamily: "Poppins",
-              position: "relative",
-              "&::after": {
-                content: '""',
-                position: "absolute",
-                bottom: -16,
-                left: "50%",
-                transform: "translateX(-50%)",
-                width: 100,
-                height: 4,
+    <Box
+      ref={sectionRef}
+      sx={{
+        py: { xs: 8, md: 12 },
+        bgcolor: "background.default",
+        position: "relative",
+        overflow: "hidden",
+      }}
+    >
+      {/* Ambient glow */}
+      <Box
+        sx={{
+          position: "absolute",
+          top: "10%",
+          right: "-15%",
+          width: "45%",
+          height: "50%",
+          background: `radial-gradient(ellipse, rgba(0, 187, 240, 0.06) 0%, transparent 70%)`,
+          pointerEvents: "none",
+        }}
+      />
 
-                borderRadius: 2,
-              },
-            }}
-          >
-            Principais Soluções
-          </Typography>
-          <Typography
-            align="center"
-            sx={{
-              color: "grey.100",
-              fontSize: { xs: 18, md: 22 },
-              mb: 12,
-              fontFamily: "Poppins",
-              fontWeight: 400,
-              letterSpacing: 0.5,
-            }}
-          >
-            Conheça as áreas de atuação e soluções oferecidas pela RSI
-            Engenharia.
-          </Typography>
-         
-        </Box>
+      <Container maxWidth="lg" sx={{ position: "relative", zIndex: 2 }}>
         <Box
+          component={motion.div}
+          initial="hidden"
+          animate={isInView ? "visible" : "hidden"}
+          variants={headerVariants}
           sx={{
-            position: "relative",
-            zIndex: 2,
-            margin: "auto",
-            width: { 
-              xs: '100%',
-              sm: '90%',
-         
-            },
-            padding: { 
-              xs: 2,
-              sm: 2,
-              lg: 3,
-              xl: 6
-            },
-            backgroundColor: "transparent",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            textAlign: "center",
+            mb: { xs: 5, md: 7 },
           }}
         >
-          <Slider {...sliderSettings}>
-            {solutions.map((solution) => (
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.2 }}
-         
-                >
-                  <SolutionCard
-                    title={solution.title}
-                    description={solution.description}
-                    image={solution.image}
-                    items={solution.items}
-                  />
-                </motion.div>
-            ))}
+          <Box
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 1,
+              mb: 2.5,
+              px: 2,
+              py: 0.75,
+              borderRadius: "100px",
+              border: "1px solid rgba(0, 187, 240, 0.3)",
+              bgcolor: "rgba(0, 187, 240, 0.06)",
+              backdropFilter: "blur(8px)",
+            }}
+          >
+            <Box
+              sx={{
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                bgcolor: ACCENT,
+                boxShadow: `0 0 8px ${ACCENT}`,
+                flexShrink: 0,
+              }}
+            />
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 600,
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+                fontSize: { xs: "0.65rem", sm: "0.75rem" },
+                color: "rgba(255,255,255,0.85)",
+                lineHeight: 1.4,
+              }}
+            >
+              Portfólio de engenharia
+            </Typography>
+          </Box>
 
-          </Slider>
+          <Box sx={{ position: "relative", display: "inline-block", mb: 3 }}>
+            <Typography
+              variant="h2"
+              component="h2"
+              sx={{
+                color: "white",
+                fontWeight: 600,
+                fontSize: { xs: "2rem", sm: "2.5rem", md: "3rem" },
+                lineHeight: 1.15,
+                letterSpacing: "-0.02em",
+              }}
+            >
+              Principais Soluções
+            </Typography>
+            <Box
+              sx={{
+                position: "absolute",
+                bottom: -14,
+                left: "50%",
+                transform: "translateX(-50%)",
+                width: 80,
+                height: 3,
+                background: `linear-gradient(90deg, transparent, ${ACCENT}, transparent)`,
+                boxShadow: `0 0 12px rgba(0, 187, 240, 0.5)`,
+                borderRadius: 2,
+              }}
+            />
+          </Box>
+
+          <Typography
+            sx={{
+              color: "rgba(255,255,255,0.75)",
+              fontSize: { xs: "1rem", md: "1.15rem" },
+              maxWidth: 640,
+              mx: "auto",
+              mb: 2,
+              lineHeight: 1.7,
+            }}
+          >
+            Conheça as áreas de atuação e soluções oferecidas pela RSI Engenharia.
+          </Typography>
+
+          <Typography
+            sx={{
+              color: "rgba(255,255,255,0.55)",
+              fontSize: { xs: "0.9rem", md: "1rem" },
+              maxWidth: 720,
+              mx: "auto",
+              lineHeight: 1.75,
+            }}
+          >
+            Da concepção à execução, entregamos projetos elétricos, hidráulicos,
+            automação e segurança com precisão técnica, conformidade normativa e
+            foco em reduzir custos e riscos para sua operação.
+          </Typography>
         </Box>
+      </Container>
+
+      <Box
+        component={motion.div}
+        initial="hidden"
+        animate={isInView ? "visible" : "hidden"}
+        variants={sliderVariants}
+        sx={{
+          position: "relative",
+          zIndex: 2,
+          mx: "auto",
+          width: { xs: "100%", sm: "95%", lg: "92%" },
+          px: { xs: 1, md: 2 },
+          "& .slick-prev, & .slick-next": {
+            zIndex: 3,
+            width: 40,
+            height: 40,
+            "&::before": { fontSize: 28, color: ACCENT, opacity: 0.8 },
+          },
+          "& .slick-prev": { left: { xs: 4, md: -8 } },
+          "& .slick-next": { right: { xs: 4, md: -8 } },
+        }}
+      >
+        <Slider {...sliderSettings}>
+          {solutions.map((solution) => (
+            <Box key={solution.id} sx={{ px: 0.5 }}>
+              <SolutionCard
+                title={solution.title}
+                description={solution.description}
+                image={solution.image}
+                items={solution.items}
+              />
+            </Box>
+          ))}
+        </Slider>
       </Box>
-    </>
+
+      <Container maxWidth="md" sx={{ mt: { xs: 6, md: 8 }, position: "relative", zIndex: 2 }}>
+        <Box
+          component={motion.div}
+          initial="hidden"
+          animate={isInView ? "visible" : "hidden"}
+          variants={ctaVariants}
+          sx={{
+            textAlign: "center",
+            p: { xs: 3, md: 4 },
+            borderRadius: 3,
+            border: "1px solid rgba(0, 187, 240, 0.2)",
+            bgcolor: "rgba(255, 255, 255, 0.03)",
+            backdropFilter: "blur(16px)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 32px rgba(0,0,0,0.3)",
+          }}
+        >
+          <Typography
+            variant="h5"
+            sx={{
+              color: "white",
+              fontWeight: 600,
+              mb: 1.5,
+              fontSize: { xs: "1.15rem", md: "1.35rem" },
+            }}
+          >
+            Precisa de uma solução sob medida?
+          </Typography>
+          <Typography
+            sx={{
+              color: "rgba(255,255,255,0.65)",
+              mb: 3,
+              maxWidth: 480,
+              mx: "auto",
+              lineHeight: 1.7,
+              fontSize: { xs: "0.9rem", md: "1rem" },
+            }}
+          >
+            Nossa equipe técnica analisa seu cenário e propõe a melhor estratégia
+            de engenharia — com orçamento claro e prazo definido.
+          </Typography>
+          <Button
+            variant="contained"
+            size="large"
+            endIcon={<ArrowForwardIcon />}
+            onClick={() => window.open(WHATSAPP_URL, "_blank")}
+            sx={{
+              px: 4,
+              py: 1.5,
+              bgcolor: ACCENT,
+              color: "#060608",
+              fontWeight: 700,
+              letterSpacing: "0.05em",
+              textTransform: "uppercase",
+              fontSize: "0.85rem",
+              boxShadow: `0 4px 24px rgba(0, 187, 240, 0.35)`,
+              "&:hover": {
+                bgcolor: "#4dd4ff",
+                boxShadow: `0 8px 32px rgba(0, 187, 240, 0.45)`,
+                transform: "translateY(-2px)",
+              },
+              transition: "all 0.3s cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          >
+            Falar com um especialista
+          </Button>
+        </Box>
+      </Container>
+    </Box>
   );
 };
 

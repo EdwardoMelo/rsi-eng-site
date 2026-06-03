@@ -1,24 +1,24 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { 
-  AppBar, 
-  Box, 
-  Toolbar, 
-  IconButton, 
-  Typography, 
-  Menu, 
-  Container, 
-  Button, 
-  MenuItem,
+import { motion } from 'framer-motion';
+import {
+  AppBar,
+  Box,
+  Toolbar,
+  IconButton,
+  Container,
+  Button,
   Drawer,
   List,
   ListItem,
   ListItemButton,
-  ListItemText
+  ListItemText,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import logo from '../assets/RSI-LOGO.png';
+
+export const NAVBAR_HEIGHT = 64;
 
 const pages = [
   { name: 'Início', path: '/' },
@@ -31,61 +31,68 @@ const pages = [
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const handleOpenNavMenu = () => {
-    setMobileOpen(true);
-  };
-
-  const handleCloseNavMenu = () => {
-    setMobileOpen(false);
-  };
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
     <AppBar
       position="fixed"
+      elevation={0}
+      component={motion.div}
+      initial={{ y: -80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       sx={{
-        bgcolor: "black",
-        boxShadow: "none",
-        height: "fit-content",
-        padding: 1,
-        justifyContent: "center",
+        height: NAVBAR_HEIGHT,
+        justifyContent: 'center',
+        bgcolor: scrolled ? 'rgba(0, 0, 0, 0.82)' : 'rgba(0, 0, 0, 0.55)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
+        borderBottom: scrolled
+          ? '1px solid rgba(0, 187, 240, 0.12)'
+          : '1px solid rgba(255, 255, 255, 0.06)',
+        boxShadow: scrolled ? '0 4px 24px rgba(0, 0, 0, 0.4)' : 'none',
+        transition: 'background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease',
       }}
     >
       <Container
         maxWidth="xl"
         sx={{
-          display: "flex",
-          alignItems: "center",
-          height: "100%",
-          px: { xs: 1, sm: 2, md: 4 },
-          width: "90%",
+          display: 'flex',
+          alignItems: 'center',
+          height: '100%',
+          px: { xs: 1.5, sm: 2, md: 3 },
         }}
       >
         <Toolbar
           disableGutters
           sx={{
-            width: "100%",
-            minHeight: 80,
+            width: '100%',
+            minHeight: NAVBAR_HEIGHT,
             px: 0,
-            display: "flex",
-            justifyContent: "space-between",
+            display: 'flex',
+            justifyContent: 'space-between',
           }}
         >
-          {/* Logo for larger screens */}
           <Box
             sx={{
-              display: { xs: "none", md: "flex" },
-              alignItems: "center",
+              display: { xs: 'none', md: 'flex' },
+              alignItems: 'center',
               mr: 2,
-              minWidth: 180,
             }}
           >
             <RouterLink
               to="/"
               style={{
-                display: "flex",
-                alignItems: "center",
-                textDecoration: "none",
+                display: 'flex',
+                alignItems: 'center',
+                textDecoration: 'none',
               }}
             >
               <Box
@@ -93,56 +100,70 @@ const Navbar = () => {
                 src={logo}
                 alt="RSI Engenharia Logo"
                 sx={{
-                  maxHeight: 200,
-                  width: 200,
-                  backgroundColor: "black",
-                  padding: 0,
-                  borderRadius: 2,
+                  height: 44,
+                  width: 'auto',
+                  objectFit: 'contain',
                 }}
               />
             </RouterLink>
           </Box>
 
-          {/* Mobile menu */}
           <Box
             sx={{
-              display: { xs: "flex", md: "none" },
-              alignItems: "center",
+              display: { xs: 'flex', md: 'none' },
+              alignItems: 'center',
               flexGrow: 0,
             }}
           >
             <IconButton
-              size="large"
+              size="medium"
               aria-label="menu"
-              aria-controls="menu-appbar"
-              aria-haspopup="true"
-              onClick={handleOpenNavMenu}
-              color="primary"
-              sx={{ mr: 1 }}
+              onClick={() => setMobileOpen(true)}
+              sx={{ color: 'white', mr: 0.5 }}
             >
               <MenuIcon />
             </IconButton>
             <Drawer
               anchor="left"
               open={mobileOpen}
-              onClose={handleCloseNavMenu}
+              onClose={() => setMobileOpen(false)}
               sx={{
-                "& .MuiDrawer-paper": {
-                  boxSizing: "border-box",
-                  width: 240,
+                '& .MuiDrawer-paper': {
+                  boxSizing: 'border-box',
+                  width: 260,
+                  bgcolor: 'rgba(6, 6, 8, 0.97)',
+                  backdropFilter: 'blur(20px)',
+                  borderRight: '1px solid rgba(0, 187, 240, 0.1)',
                 },
               }}
             >
-              <Box sx={{ pt: 2, pb: 2 }}>
+              <Box sx={{ pt: 3, pb: 2, px: 1 }}>
+                <Box
+                  component="img"
+                  src={logo}
+                  alt="RSI Engenharia Logo"
+                  sx={{ height: 40, width: 'auto', mb: 2, ml: 1 }}
+                />
                 <List>
-                  {pages.map((page) => (
+                  {pages.map((page, index) => (
                     <ListItem key={page.name} disablePadding>
                       <ListItemButton
                         component={RouterLink}
                         to={page.path}
-                        onClick={handleCloseNavMenu}
+                        onClick={() => setMobileOpen(false)}
+                        sx={{
+                          borderRadius: 1,
+                          mx: 0.5,
+                          '&:hover': { bgcolor: 'rgba(0, 187, 240, 0.08)' },
+                        }}
                       >
-                        <ListItemText primary={page.name} />
+                        <ListItemText
+                          primary={page.name}
+                          primaryTypographyProps={{
+                            fontSize: '0.95rem',
+                            fontWeight: 500,
+                          }}
+                        />
                       </ListItemButton>
                     </ListItem>
                   ))}
@@ -151,32 +172,27 @@ const Navbar = () => {
             </Drawer>
           </Box>
 
-          {/* Logo for mobile screens */}
-          <Box
-            component="img"
-            src={logo}
-            alt="RSI Engenharia Logo"
-            sx={{
-              display: { 
-                sm: 'none',
-                xs: 'flex'
-              },
-              maxHeight: 200,
-              width: 200,
-              backgroundColor: "black",
-              padding: 0,
-              borderRadius: 2,
-            }}
-          />
+          <RouterLink to="/" style={{ textDecoration: 'none' }}>
+            <Box
+              component="img"
+              src={logo}
+              alt="RSI Engenharia Logo"
+              sx={{
+                display: { xs: 'flex', md: 'none' },
+                height: 38,
+                width: 'auto',
+                objectFit: 'contain',
+              }}
+            />
+          </RouterLink>
 
-          {/* Desktop menu */}
           <Box
             sx={{
               flexGrow: 0,
-              display: { xs: "none", md: "flex" },
-              justifyContent: "flex-end",
-              alignItems: "center",
-              gap: 1,
+              display: { xs: 'none', md: 'flex' },
+              justifyContent: 'flex-end',
+              alignItems: 'center',
+              gap: 0.5,
             }}
           >
             {pages.map((page) => (
@@ -185,20 +201,33 @@ const Navbar = () => {
                 component={RouterLink}
                 to={page.path}
                 sx={{
-                  color: "white",
-                  my: 2,
-                  display: "block",
-                  mx: 1,
-                  px: 2,
+                  color: 'rgba(255, 255, 255, 0.88)',
+                  display: 'block',
+                  px: 1.75,
+                  py: 0.75,
                   fontWeight: 500,
-                  fontSize: "1rem",
-                  "&:hover": {
-                    color: "#00bbf0",
-                    backgroundColor: "rgba(0, 187, 240, 0.08)",
-                    transform: "scale(1.08)",
-                    fontWeight: "bold",
-                    transition: "all 0.2s cubic-bezier(.4,0,.2,1)",
-                    boxShadow: "0 2px 8px 0 rgba(0,187,240,0.12)",
+                  fontSize: '0.875rem',
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                  position: 'relative',
+                  '&::after': {
+                    content: '""',
+                    position: 'absolute',
+                    bottom: 4,
+                    left: '50%',
+                    transform: 'translateX(-50%) scaleX(0)',
+                    width: '60%',
+                    height: 2,
+                    bgcolor: '#00bbf0',
+                    borderRadius: 1,
+                    transition: 'transform 0.25s ease',
+                  },
+                  '&:hover': {
+                    color: '#00bbf0',
+                    bgcolor: 'transparent',
+                    '&::after': {
+                      transform: 'translateX(-50%) scaleX(1)',
+                    },
                   },
                 }}
               >
