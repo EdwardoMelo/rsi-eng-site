@@ -18,6 +18,12 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (!API_URL) {
     return Promise.reject(new Error("VITE_API_URL não configurada no ambiente."));
   }
+
+  const token = localStorage.getItem("rsi_admin_token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
   return config;
 });
 

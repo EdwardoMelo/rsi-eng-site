@@ -3,7 +3,7 @@ import { Box, Typography, Button, Container } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { motion } from 'framer-motion';
-import headerVideo from '../assets/header-video.mp4';
+import headerVideo from '../assets/header.mp4';
 import Values from './Values';
 import { NAVBAR_HEIGHT } from './Navbar';
 

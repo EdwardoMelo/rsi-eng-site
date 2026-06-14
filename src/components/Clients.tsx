@@ -1,59 +1,18 @@
-import { Box, Container, Typography, Button } from "@mui/material";
+import { Box, Container, Typography, Button, Skeleton } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { motion, useInView } from "framer-motion";
 import { Link as RouterLink } from "react-router-dom";
 import { useRef } from "react";
-import {
-  ambevLogo,
-  campoBomLogo,
-  dmaeLogo,
-  dolphinLogo,
-  gestampLogo,
-  glpLogo,
-  gmLogo,
-  grizaLogo,
-  hdsLogo,
-  heinekenLogo,
-  inBettaLogo,
-  lambLogo,
-  pirelliLogo,
-  potencialLogo,
-  prometeonLogo,
-  randomLogo,
-  rennerLogo,
-  spmLogo,
-  unifertilLogo,
-  xppLogo,
-  zaffariLogo,
-} from "@/assets";
+import { useQuery } from "@tanstack/react-query";
+import clientsService, { type Client } from "@/services/clientsService";
 
 const ACCENT = "#00bbf0";
 const WHATSAPP_URL =
   "https://api.whatsapp.com/send?phone=518191-1730&text=Olá, vim pelo site da RSI! Gostaria de ser cliente da RSI Engenharia.";
 
-const clients = [
-  { id: 1, name: "Ambev", image: ambevLogo },
-  { id: 2, name: "Campo Bom", image: campoBomLogo },
-  { id: 3, name: "DMAE", image: dmaeLogo },
-  { id: 4, name: "Dolphin", image: dolphinLogo },
-  { id: 5, name: "Gestamp", image: gestampLogo },
-  { id: 6, name: "GLP", image: glpLogo },
-  { id: 7, name: "GM", image: gmLogo },
-  { id: 8, name: "Griza", image: grizaLogo },
-  { id: 9, name: "HDS", image: hdsLogo },
-  { id: 10, name: "Heineken", image: heinekenLogo },
-  { id: 11, name: "InBetta", image: inBettaLogo },
-  { id: 12, name: "Lamb", image: lambLogo },
-  { id: 13, name: "Pirelli", image: pirelliLogo },
-  { id: 14, name: "Potencial", image: potencialLogo },
-  { id: 15, name: "Prometeon", image: prometeonLogo },
-  { id: 16, name: "Random", image: randomLogo },
-  { id: 17, name: "Renner", image: rennerLogo },
-  { id: 18, name: "SPM", image: spmLogo },
-  { id: 19, name: "Unifertil", image: unifertilLogo },
-  { id: 20, name: "XPP", image: xppLogo },
-  { id: 21, name: "Zaffari", image: zaffariLogo },
-];
+type ClientsProps = {
+  fullPage?: boolean;
+};
 
 const fadeUp = (delay = 0) => ({
   hidden: { opacity: 0, y: 32 },
@@ -76,20 +35,18 @@ const LogoCard = ({ name, image }: { name: string; image: string }) => (
       mx: 1.5,
       borderRadius: 2,
       display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      p: 2,
-      bgcolor: "rgba(255, 255, 255, 0.04)",
-      backdropFilter: "blur(16px)",
-      border: "1px solid rgba(0, 187, 240, 0.12)",
-      boxShadow: "0 4px 24px rgba(0, 0, 0, 0.2)",
+      flexDirection: "column",
+      p: { xs: 1, sm: 1.25 },
+      boxSizing: "border-box",
+      bgcolor: "#ffffff",
+      border: "1px solid rgba(0, 0, 0, 0.06)",
+      boxShadow: "0 4px 20px rgba(0, 0, 0, 0.28)",
       transition: "border-color 0.35s ease, box-shadow 0.35s ease",
       "&:hover": {
-        borderColor: "rgba(0, 187, 240, 0.4)",
+        borderColor: "rgba(0, 187, 240, 0.45)",
         boxShadow: `
-          0 12px 32px rgba(0, 0, 0, 0.3),
-          0 0 20px rgba(0, 187, 240, 0.12),
-          inset 0 1px 0 rgba(255, 255, 255, 0.08)
+          0 12px 32px rgba(0, 0, 0, 0.35),
+          0 0 0 1px rgba(0, 187, 240, 0.2)
         `,
       },
     }}
@@ -99,43 +56,83 @@ const LogoCard = ({ name, image }: { name: string; image: string }) => (
       src={image}
       alt={name}
       sx={{
-        maxWidth: "85%",
-        maxHeight: 72,
+        display: "block",
+        flex: 1,
+        minHeight: 0,
+        width: "100%",
         objectFit: "contain",
-        filter: "brightness(0.95) contrast(1.05)",
-        transition: "filter 0.3s ease",
-        ".MuiBox-root:hover &": { filter: "brightness(1.1) contrast(1.1)" },
+        objectPosition: "center",
       }}
     />
   </Box>
 );
 
-const MarqueeRow = ({ reverse = false }: { reverse?: boolean }) => (
-  <Box
-    sx={{
-      display: "flex",
-      width: "fit-content",
-      animation: `${reverse ? "scrollReverse" : "scroll"} 45s linear infinite`,
-      "&:hover": { animationPlayState: "paused" },
-      "@keyframes scroll": {
-        "0%": { transform: "translateX(0)" },
-        "100%": { transform: "translateX(-50%)" },
-      },
-      "@keyframes scrollReverse": {
-        "0%": { transform: "translateX(-50%)" },
-        "100%": { transform: "translateX(0)" },
-      },
-    }}
-  >
-    {[...clients, ...clients].map((client, index) => (
-      <LogoCard key={`${client.id}-${index}`} name={client.name} image={client.image} />
+const MarqueeRow = ({
+  clients,
+  reverse = false,
+}: {
+  clients: Client[];
+  reverse?: boolean;
+}) => {
+  if (clients.length === 0) {
+    return null;
+  }
+
+  const duplicated = [...clients, ...clients];
+
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        width: "fit-content",
+        animation: `${reverse ? "scrollReverse" : "scroll"} 45s linear infinite`,
+        "&:hover": { animationPlayState: "paused" },
+        "@keyframes scroll": {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+        "@keyframes scrollReverse": {
+          "0%": { transform: "translateX(-50%)" },
+          "100%": { transform: "translateX(0)" },
+        },
+      }}
+    >
+      {duplicated.map((client, index) => (
+        <LogoCard key={`${client.id}-${index}`} name={client.name} image={client.image} />
+      ))}
+    </Box>
+  );
+};
+
+const MarqueeSkeleton = () => (
+  <Box sx={{ display: "flex", gap: 3, px: 2, overflow: "hidden" }}>
+    {Array.from({ length: 6 }).map((_, index) => (
+      <Skeleton
+        key={index}
+        variant="rectangular"
+        sx={{
+          flexShrink: 0,
+          width: { xs: 160, sm: 200 },
+          height: { xs: 100, sm: 120 },
+          borderRadius: 2,
+          bgcolor: "rgba(255,255,255,0.92)",
+        }}
+      />
     ))}
   </Box>
 );
 
-const Clients = () => {
+const Clients = ({ fullPage = false }: ClientsProps) => {
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-8%" });
+
+  const { data: clients = [], isLoading, isError } = useQuery({
+    queryKey: ["clients"],
+    queryFn: clientsService.fetchClients,
+  });
+
+  const clientCountLabel =
+    clients.length >= 21 ? `${clients.length}+` : String(clients.length || "0");
 
   return (
     <Box
@@ -271,7 +268,7 @@ const Clients = () => {
             }}
           >
             {[
-              { value: "21+", label: "Grandes marcas" },
+              { value: clientCountLabel, label: "Grandes marcas" },
               { value: "100%", label: "Comprometimento" },
               { value: "RS", label: "Base nacional" },
             ].map((stat) => (
@@ -284,7 +281,7 @@ const Clients = () => {
                     textShadow: `0 0 20px rgba(0, 187, 240, 0.35)`,
                   }}
                 >
-                  {stat.value}
+                  {isLoading ? "…" : stat.value}
                 </Typography>
                 <Typography sx={{ color: "rgba(255,255,255,0.5)", fontSize: "0.75rem", mt: 0.5 }}>
                   {stat.label}
@@ -295,7 +292,14 @@ const Clients = () => {
         </Box>
       </Container>
 
-      {/* Marquee with edge fade */}
+      {isError && (
+        <Container maxWidth="md" sx={{ position: "relative", zIndex: 2, mb: 4 }}>
+          <Typography color="error.light" textAlign="center">
+            Não foi possível carregar os clientes no momento.
+          </Typography>
+        </Container>
+      )}
+
       <Box
         component={motion.div}
         initial="hidden"
@@ -314,7 +318,7 @@ const Clients = () => {
             `,
           }}
         />
-        <MarqueeRow />
+        {isLoading ? <MarqueeSkeleton /> : <MarqueeRow clients={clients} />}
       </Box>
 
       <Box
@@ -335,75 +339,108 @@ const Clients = () => {
             `,
           }}
         />
-        <MarqueeRow reverse />
+        {isLoading ? <MarqueeSkeleton /> : <MarqueeRow clients={clients} reverse />}
       </Box>
 
-      <Container maxWidth="md" sx={{ position: "relative", zIndex: 2 }}>
-        <Box
-          component={motion.div}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-          variants={fadeUp(0.3)}
-          sx={{
-            textAlign: "center",
-            p: { xs: 3, md: 4 },
-            borderRadius: 3,
-            border: "1px solid rgba(0, 187, 240, 0.2)",
-            bgcolor: "rgba(255, 255, 255, 0.03)",
-            backdropFilter: "blur(16px)",
-            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 32px rgba(0,0,0,0.3)",
-          }}
-        >
-          <Typography
-            variant="h5"
-            sx={{
-              color: "white",
-              fontWeight: 600,
-              mb: 1.5,
-              fontSize: { xs: "1.15rem", md: "1.35rem" },
-            }}
-          >
-            Sua empresa pode ser a próxima
-          </Typography>
-          <Typography
-            sx={{
-              color: "rgba(255,255,255,0.65)",
-              mb: 3,
-              maxWidth: 480,
-              mx: "auto",
-              lineHeight: 1.7,
-              fontSize: { xs: "0.9rem", md: "1rem" },
-            }}
-          >
-            Junte-se a marcas líderes que confiam na RSI para projetos de
-            engenharia com excelência técnica e entrega garantida.
-          </Typography>
+      {!fullPage && (
+        <Container maxWidth="md" sx={{ position: "relative", zIndex: 2 }}>
           <Box
+            component={motion.div}
+            initial="hidden"
+            animate={isInView ? "visible" : "hidden"}
+            variants={fadeUp(0.3)}
             sx={{
-              display: "flex",
-              flexDirection: { xs: "column", sm: "row" },
-              gap: 2,
-              justifyContent: "center",
+              textAlign: "center",
+              p: { xs: 3, md: 4 },
+              borderRadius: 3,
+              border: "1px solid rgba(0, 187, 240, 0.2)",
+              bgcolor: "rgba(255, 255, 255, 0.03)",
+              backdropFilter: "blur(16px)",
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 32px rgba(0,0,0,0.3)",
             }}
           >
-            <Button
-              component={RouterLink}
-              to="/clientes"
-              variant="outlined"
+            <Typography
+              variant="h5"
               sx={{
-                px: 3,
-                py: 1.25,
-                color: ACCENT,
-                borderColor: "rgba(0, 187, 240, 0.45)",
+                color: "white",
                 fontWeight: 600,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                fontSize: "0.8rem",
-                "&:hover": { borderColor: ACCENT, bgcolor: "rgba(0, 187, 240, 0.08)" },
+                mb: 1.5,
+                fontSize: { xs: "1.15rem", md: "1.35rem" },
               }}
             >
-              Ver todos os clientes
-            </Button>
+              Sua empresa pode ser a próxima
+            </Typography>
+            <Typography
+              sx={{
+                color: "rgba(255,255,255,0.65)",
+                mb: 3,
+                maxWidth: 480,
+                mx: "auto",
+                lineHeight: 1.7,
+                fontSize: { xs: "0.9rem", md: "1rem" },
+              }}
+            >
+              Junte-se a marcas líderes que confiam na RSI para projetos de
+              engenharia com excelência técnica e entrega garantida.
+            </Typography>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
+                gap: 2,
+                justifyContent: "center",
+              }}
+            >
+              <Button
+                component={RouterLink}
+                to="/clientes"
+                variant="outlined"
+                sx={{
+                  px: 3,
+                  py: 1.25,
+                  color: ACCENT,
+                  borderColor: "rgba(0, 187, 240, 0.45)",
+                  fontWeight: 600,
+                  letterSpacing: "0.04em",
+                  textTransform: "uppercase",
+                  fontSize: "0.8rem",
+                  "&:hover": { borderColor: ACCENT, bgcolor: "rgba(0, 187, 240, 0.08)" },
+                }}
+              >
+                Ver todos os clientes
+              </Button>
+              <Button
+                variant="contained"
+                endIcon={<ArrowForwardIcon />}
+                onClick={() => window.open(WHATSAPP_URL, "_blank")}
+                sx={{
+                  px: 4,
+                  py: 1.25,
+                  bgcolor: ACCENT,
+                  color: "#060608",
+                  fontWeight: 700,
+                  letterSpacing: "0.05em",
+                  textTransform: "uppercase",
+                  fontSize: "0.8rem",
+                  boxShadow: `0 4px 24px rgba(0, 187, 240, 0.35)`,
+                  "&:hover": {
+                    bgcolor: "#4dd4ff",
+                    boxShadow: `0 8px 32px rgba(0, 187, 240, 0.45)`,
+                    transform: "translateY(-2px)",
+                  },
+                  transition: "all 0.3s cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
+              >
+                Quero ser cliente
+              </Button>
+            </Box>
+          </Box>
+        </Container>
+      )}
+
+      {fullPage && (
+        <Container maxWidth="md" sx={{ position: "relative", zIndex: 2 }}>
+          <Box sx={{ textAlign: "center" }}>
             <Button
               variant="contained"
               endIcon={<ArrowForwardIcon />}
@@ -429,8 +466,8 @@ const Clients = () => {
               Quero ser cliente
             </Button>
           </Box>
-        </Box>
-      </Container>
+        </Container>
+      )}
     </Box>
   );
 };

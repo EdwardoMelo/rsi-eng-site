@@ -9,7 +9,7 @@ const ClientsPage = () => {
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Navbar />
       <Box component="main" sx={{ flexGrow: 1, paddingTop: '80px' }}>
-        <Clients />
+        <Clients fullPage />
       </Box>
       <Footer />
     </Box>

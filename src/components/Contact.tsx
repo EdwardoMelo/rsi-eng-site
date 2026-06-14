@@ -46,14 +46,14 @@ const inputSx = {
     borderRadius: 2,
     transition: "border-color 0.3s ease, box-shadow 0.3s ease",
     "& fieldset": { borderColor: "rgba(255, 255, 255, 0.12)" },
-    "&:hover fieldset": { borderColor: "rgba(0, 187, 240, 0.35)" },
+    "&:hover fieldset": { borderColor: "rgba(255, 255, 255, 0.45)" },
     "&.Mui-focused fieldset": {
-      borderColor: ACCENT,
-      boxShadow: `0 0 0 3px rgba(0, 187, 240, 0.12)`,
+      borderColor: "rgba(255, 255, 255, 0.9)",
+      boxShadow: "0 0 0 3px rgba(255, 255, 255, 0.08)",
     },
   },
   "& .MuiInputLabel-root": { color: "rgba(255,255,255,0.5)" },
-  "& .MuiInputLabel-root.Mui-focused": { color: ACCENT },
+  "& .MuiInputLabel-root.Mui-focused": { color: "rgba(255, 255, 255, 0.95)" },
 };
 
 const contactInfo = [
