@@ -45,6 +45,7 @@ export async function uploadFile({
     formData,
     {
       headers: { "Content-Type": "multipart/form-data" },
+      timeout: 120_000,
     },
   );
 

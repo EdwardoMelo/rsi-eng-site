@@ -115,7 +115,7 @@ const Projects = () => {
         variants={gridVariants}
         sx={{ position: "relative", zIndex: 2, px: { xs: 2, md: 0 } }}
       >
-        <ProjectsGrid limit={8} />
+        <ProjectsGrid />
       </Box>
 
       <Container maxWidth="md" sx={{ mt: { xs: 6, md: 8 }, position: "relative", zIndex: 2 }}>

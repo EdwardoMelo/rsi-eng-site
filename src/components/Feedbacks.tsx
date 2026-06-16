@@ -19,6 +19,7 @@ import { Link as RouterLink } from "react-router-dom";
 import feedbacksService, { type Feedback } from "@/services/feedbacksService";
 
 const ACCENT = "#00bbf0";
+const AUTOPLAY_INTERVAL_MS = 20_000;
 const WHATSAPP_URL =
   "https://api.whatsapp.com/send?phone=518191-1730&text=Olá, vim pelo site da RSI! Gostaria de conversar sobre um projeto de engenharia.";
 
@@ -125,6 +126,7 @@ export default function Feedbacks() {
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-8%" });
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   const { data: feedbacks = [], isLoading, isError } = useQuery({
     queryKey: ["feedbacks"],
@@ -135,14 +137,14 @@ export default function Feedbacks() {
   const current = total > 0 ? feedbacks[activeIndex % total] : null;
 
   useEffect(() => {
-    if (total <= 1) return;
+    if (total <= 1 || isPaused) return;
 
     const timer = window.setInterval(() => {
       setActiveIndex((index) => (index + 1) % total);
-    }, 8000);
+    }, AUTOPLAY_INTERVAL_MS);
 
     return () => window.clearInterval(timer);
-  }, [total]);
+  }, [total, isPaused]);
 
   useEffect(() => {
     if (activeIndex >= total && total > 0) {
@@ -294,6 +296,8 @@ export default function Feedbacks() {
             initial="hidden"
             animate={isInView ? "visible" : "hidden"}
             variants={fadeUp(0.15)}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
             sx={{ position: "relative", maxWidth: 900, mx: "auto" }}
           >
             <IconButton
