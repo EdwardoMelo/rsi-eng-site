@@ -6,6 +6,7 @@ import { Link as RouterLink, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import ProjectGallery from "@/components/ProjectGallery";
 import { formatProjectDate } from "@/lib/projectUtils";
 import projectsService from "@/services/projectsService";
 
@@ -98,9 +99,8 @@ export default function ProjectDetailPage() {
               sx={{
                 position: "relative",
                 width: "100%",
-                maxHeight: { xs: 320, md: 520 },
-                overflow: "hidden",
                 mb: { xs: 4, md: 6 },
+                lineHeight: 0,
               }}
             >
               <Box
@@ -109,17 +109,8 @@ export default function ProjectDetailPage() {
                 alt={project.name}
                 sx={{
                   width: "100%",
-                  height: { xs: 320, md: 520 },
-                  objectFit: "cover",
+                  height: "auto",
                   display: "block",
-                }}
-              />
-              <Box
-                sx={{
-                  position: "absolute",
-                  inset: 0,
-                  background:
-                    "linear-gradient(180deg, rgba(6,6,8,0.15) 0%, rgba(6,6,8,0.55) 55%, #060608 100%)",
                 }}
               />
             </Box>
@@ -189,30 +180,7 @@ export default function ProjectDetailPage() {
                     Imagens complementares deste projeto.
                   </Typography>
 
-                  <Box
-                    sx={{
-                      display: "grid",
-                      gap: 2,
-                      gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
-                    }}
-                  >
-                    {project.images.map((image) => (
-                      <Box
-                        key={image.id}
-                        component="img"
-                        src={image.url}
-                        alt={`${project.name} — imagem ${image.sortOrder + 1}`}
-                        sx={{
-                          width: "100%",
-                          aspectRatio: "16 / 10",
-                          objectFit: "cover",
-                          borderRadius: 2,
-                          border: "1px solid rgba(0, 187, 240, 0.12)",
-                          boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
-                        }}
-                      />
-                    ))}
-                  </Box>
+                  <ProjectGallery images={project.images} projectName={project.name} />
                 </Box>
               )}
 

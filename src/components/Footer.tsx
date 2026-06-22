@@ -48,6 +48,16 @@ const Footer = () => {
               >
                 <LinkedInIcon />
               </IconButton>
+              <IconButton
+                onClick={() =>
+                  window.open("https://www.facebook.com/engenhariarsi")
+                }
+                color="inherit"
+                aria-label="Facebook"
+                size="small"
+              >
+                <FacebookIcon />
+              </IconButton>
             </Stack>
           </Grid>
 

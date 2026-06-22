@@ -59,6 +59,8 @@ const AboutUs = () => {
     "Pós-graduação em Engenharia de Segurança Contra Incêndio - UFRGS (2022)",
     "Pós-graduação em Engenharia de Segurança do Trabalho - Feevale (2020)",
     "Graduação em Engenharia Elétrica - UNISINOS (2017)",
+    "Técnico em Eletrotécnica (2008)",
+    "Técnico em Mecatrônica (2007)",
   ];
 
   const expertise = [
